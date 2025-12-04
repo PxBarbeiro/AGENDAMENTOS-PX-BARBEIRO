@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PX Barbeiro — Agendamentos</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Roboto:wght@300;400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent1:#6b00ff;
+  --accent2:#0066ff;
+  --accent3:#00e5ff;
+  --bg:#fff;
+  --card:#fbfbff;
+  --site-font: 'Poppins';
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:var(--site-font),system-ui,-apple-system,Segoe UI,Roboto;}
+.header{display:flex;align-items:center;gap:16px;padding:18px 24px;border-bottom:1px solid #eee;background:linear-gradient(90deg,var(--accent1),var(--accent3));color:white}
+.header img{height:64px;width:auto;border-radius:8px;background:white;padding:6px}
+.container{max-width:1000px;margin:24px auto;padding:0 16px}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+.card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.04)}
+.services .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #eee}
+.btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;padding:10px 12px;border-radius:8px;border:none;cursor:pointer}
+.whatsapp{background:#25D366;color:white;padding:10px 12px;border-radius:8px;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.small{font-size:13px;color:#666}
+#datesList{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dateBtn{padding:8px 10px;border-radius:8px;border:1px solid var(--accent1);cursor:pointer;background:white}
+.dateBtn.disabled{opacity:0.45;cursor:not-allowed;background:#f5f5f5}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.slot{padding:8px 10px;border-radius:8px;border:1px solid #ddd;cursor:pointer;min-width:110px;text-align:center;background:white}
+.slot.booked{background:#f8d7da;border-color:#f5c2c7;color:#7a2228;cursor:not-allowed}
+.slot.closed{background:#333;color:white;border-color:#222;cursor:not-allowed}
+.counter{font-weight:700;color:var(--accent1);font-size:20px}
+.admin-panel{display:none;margin-top:12px;border-top:1px dashed #eee;padding-top:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.footer{margin-top:28px;text-align:center;color:#666;padding:18px 0}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <img id="logoImg" src="/mnt/data/6BD6E716-D36D-4EAB-8C7F-45A3DC790C6D.png" alt="Logo">
+  <div>
+    <h1 style="margin:0;font-size:20px">PX Barbeiro</h1>
+    <div class="small" href=Quintas e Sextas das 14:30-21:00 style="color:white;text-decoration:none;background:background:rgba(0,0,0,0.12);padding:8px 12px;border-radius:8px"</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <a id="callBtn" class="small" href="tel:+5584996651321" style="color:white;text-decoration:none;background:rgba(0,0,0,0.12);padding:8px 12px;border-radius:8px">📞 (84) 99665-1321</a>
+    <button id="adminToggle" class="btn" style="background:rgba(0,0,0,0.12);color:white">Entrar como admin</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <main>
+      <div class="card services">
+        <h2 style="margin-top:0">Serviços</h2>
+        <div class="row"><div>Corte Degradê Tradicional</div><div>R$ 25,00</div></div>
+        <div class="row"><div>Barba</div><div>R$ 15,00</div></div>
+        <div class="row"><div>Sobrancelha</div><div>R$ 5,00</div></div>
+        <p class="small" style="margin-top:8px"><strong>Vai ficar de fora dessa promoção?:</strong> Qualquer combo recebe <strong>50% de desconto</strong> no serviço de menor valor.</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2 style="margin-top:0">Agende seu horário</h2>
+        <div class="small">Escolha o mês e selecione uma quinta ou sexta disponível.</div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+          <label class="small">Mês</label>
+          <input type="month" id="monthPicker" />
+          
+        </div>
+
+        <div id="datesList" class="card" style="margin-top:12px"></div>
+
+        <div style="margin-top:12px">
+          <div class="small">Selecione o horário (14:30 — 21:00)</div>
+          <div id="slots" class="slots"></div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          <select id="service1">
+            <option value="corte" data-price="20">Corte - R$25</option>
+            <option value="barba" data-price="10">Barba - R$15</option>
+            <option value="sobrancelha" data-price="5">Sobrancelha - R$5</option>
+          </select>
+          <select id="service2">
+            <option value="">Nenhum</option>
+            <option value="corte" data-price="20">Corte - R$25</option>
+            <option value="barba" data-price="10">Barba - R$15</option>
+            <option value="sobrancelha" data-price="5">Sobrancelha - R$5</option>
+          </select>
+          <input id="clientName" placeholder="Seu nome" style="flex:1;padding:8px;border-radius:6px;border:1px solid #ddd"/>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          <button id="bookBtn" class="btn">Agendar e abrir WhatsApp</button>
+          <button id="clearMonthBtn" class="btn" style="background:#ff6b6b;display:none">Limpar mês (admin)</button>
+          <div style="margin-left:auto"><button id="closeSlotBtn" class="btn" style="display:none;background:#333">Fechar horário (admin)</button></div>
+        </div>
+
+        <div id="bookingsList" style="margin-top:12px" class="small"></div>
+
+      </div>
+    </main>
+
+    <aside>
+      <div class="card">
+        <h3 style="margin-top:0">Admin</h3>
+        <div class="small">Área administrativa — acesse com senha.</div>
+        <div style="margin-top:8px">
+          <input id="adminPass" placeholder="Senha admin" style="width:100%;padding:8px;border-radius:6px;border:1px solid #ddd"/>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="adminLoginBtn" class="btn">Entrar</button>
+            <button id="adminLogoutBtn" class="btn" style="display:none;background:#999">Sair</button>
+         
+		  </div>
+        </div>
+
+        <div class="admin-panel" id="adminPanel">
+          <hr/>
+          <div style="margin-top:8px">
+            <label class="small">Alterar logo</label><br/>
+            <input type="file" id="logoUpload" accept="image/*"/>
+			<div style="margin-left:auto"><span class="small">Cortes este mês</span><div class="counter" id="monthCounter">0</div></div>
+          </div>
+          <div style="margin-top:8px">
+            <label class="small">Escolher fonte</label><br/>
+            <select id="fontSelect" style="width:100%;padding:8px;border-radius:6px;border:1px solid #ddd">
+              <option value="Poppins">Poppins</option>
+              <option value="Roboto">Roboto</option>
+              <option value="Montserrat">Montserrat <strong></option>
+              
+			  
+            </select>
+          </div>
+          <div style="margin-top:8px">
+            <label class="small">Status de vagas</label>
+            <div class="small" id="adminStatus">Use "Fechar horário" para bloquear um horário selecionado.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h4 style="margin-top:0">Contato</h4>
+        <div class="small">Telefone</div>
+        <a class="small" href="tel:+5584996651321">📞 (84) 99665-1321</a>
+        <div style="margin-top:8px"><a id="whatsappLink" class="whatsapp" href="#" target="_blank">📲 Agendar pelo WhatsApp</a></div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<footer class="footer">
+  © 2025 Pablin Barbeiro — feito com ❤️
+</footer>
+
+<script>
+const ADMIN_PASSWORD = "pxzinho23"; // conforme solicitado
+// storage keys
+const BK_KEY = "barbearia_bookings_v2";
+const CLOSED_KEY = "barbearia_closed_v2";
+const LOGO_KEY = "barbearia_logo_v2";
+const FONT_KEY = "barbearia_font_v2";
+
+// helpers
+function $(id){return document.getElementById(id)}
+function isoDate(d){return d.toISOString().slice(0,10)}
+function formatBR(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function formatTime(d){return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+
+// default settings
+const SLOT_MIN = 30;
+const OPEN = "14:30";
+const CLOSE = "21:00";
+
+// load/save
+function loadBookings(){ try{return JSON.parse(localStorage.getItem(BK_KEY)||"[]")}catch(e){return[]} }
+function saveBookings(b){ localStorage.setItem(BK_KEY, JSON.stringify(b)) }
+function loadClosed(){ try{return JSON.parse(localStorage.getItem(CLOSED_KEY)||"{}")}catch(e){return{} } }
+function saveClosed(c){ localStorage.setItem(CLOSED_KEY, JSON.stringify(c)) }
+function loadLogo(){ return localStorage.getItem(LOGO_KEY) || null }
+function saveLogo(data){ localStorage.setItem(LOGO_KEY,data) }
+function loadFont(){ return localStorage.getItem(FONT_KEY) || 'Poppins' }
+function saveFont(f){ localStorage.setItem(FONT_KEY,f); document.documentElement.style.setProperty('--site-font', f) }
+
+// initialize
+let bookings = loadBookings();
+let closed = loadClosed();
+let selectedDate = null;
+let selectedSlot = null;
+let adminMode = false;
+
+function init(){
+  // set month picker to current month
+  const monthInput = $('monthPicker');
+  const now = new Date();
+  monthInput.value = now.toISOString().slice(0,7);
+  monthInput.addEventListener('change', renderDates);
+  // logo from storage
+  const savedLogo = loadLogo();
+  if(savedLogo){ $('logoImg').src = savedLogo }
+  // font
+  const font = loadFont();
+  document.getElementById('fontSelect').value = font;
+  document.documentElement.style.setProperty('--site-font', font);
+  // events
+  renderDates();
+  renderBookings();
+  updateCounter();
+  setupButtons();
+}
+function renderDates(){
+  const list = $('datesList');
+  list.innerHTML = '';
+  const monthVal = $('monthPicker').value;
+  if(!monthVal) return;
+  const [y,m] = monthVal.split('-').map(Number);
+  const dates = [];
+  const daysInMonth = new Date(y,m,0).getDate();
+  for(let d=1; d<=daysInMonth; d++){
+    const dt = new Date(y,m-1,d);
+    const wk = dt.getDay(); // 0 Sun ... 6 Sat
+    if(wk===4 || wk===5){ // quinta(4) ou sexta(5)
+      dates.push(dt);
+    }
+  }
+  dates.forEach(dt=>{
+    const btn = document.createElement('button');
+    btn.className = 'dateBtn';
+    btn.textContent = dt.toLocaleDateString('pt-BR',{weekday:'short', day:'2-digit', month:'short'});
+    btn.dataset.iso = isoDate(dt);
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.dateBtn').forEach(x=>x.classList.remove('selectedDate'));
+      btn.classList.add('selectedDate');
+      selectedDate = btn.dataset.iso;
+      renderSlots();
+    });
+    list.appendChild(btn);
+  });
+}
+
+function generateSlotsForDay(dayIso){
+  const partsOpen = OPEN.split(':').map(Number);
+  const partsClose = CLOSE.split(':').map(Number);
+  const date = new Date(dayIso);
+  const start = new Date(date); start.setHours(partsOpen[0], partsOpen[1],0,0);
+  const end = new Date(date); end.setHours(partsClose[0], partsClose[1],0,0);
+  const slots = [];
+  let cur = new Date(start);
+  while(cur < end){
+    const next = new Date(cur.getTime() + SLOT_MIN*60000);
+    if(next <= end){
+      slots.push({start: new Date(cur), end: new Date(next)});
+    }
+    cur = next;
+  }
+  return slots;
+}
+
+function renderSlots(){
+  const slotsDiv = $('slots');
+  slotsDiv.innerHTML = '';
+  selectedSlot = null;
+  if(!selectedDate) return;
+  const slots = generateSlotsForDay(selectedDate);
+  const dayClosed = closed[selectedDate] || [];
+  const bks = bookings.filter(b=>b.date===selectedDate);
+  slots.forEach(s=>{
+    const iso = s.start.toISOString();
+    const label = s.start.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const btn = document.createElement('button');
+    btn.className = 'slot';
+    btn.textContent = label;
+    btn.dataset.iso = iso;
+    // closed?
+    if(dayClosed.includes(label)){
+      btn.classList.add('closed');
+      btn.disabled = true;
+      btn.title = 'Fechado pelo admin';
+    } else if(bks.find(b=>b.slot===label)){
+      btn.classList.add('booked');
+      btn.disabled = true;
+      btn.title = 'Reservado';
+      btn.textContent = label + ' • Reservado';
+    } else {
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSlot = label;
+      });
+    }
+    slotsDiv.appendChild(btn);
+  });
+  // show admin controls if adminMode
+  $('closeSlotBtn').style.display = adminMode ? 'inline-block' : 'none';
+  $('clearMonthBtn').style.display = adminMode ? 'inline-block' : 'none';
+}
+
+function renderBookings(){
+  const list = $('bookingsList');
+  list.innerHTML = '';
+  if(bookings.length===0){ list.innerHTML = '<div class="small">Nenhum agendamento.</div>'; return; }
+  const sorted = bookings.slice().sort((a,b)=>new Date(a.date+'T'+a.slot) - new Date(b.date+'T'+b.slot));
+  sorted.forEach(b=>{
+    const div = document.createElement('div');
+    div.className = 'small';
+    div.style.padding='6px 0';
+    div.innerHTML = `<strong>${formatBR(new Date(b.date))} ${b.slot}</strong> — ${b.name} • R$ ${b.total.toFixed(2)}`;
+    list.appendChild(div);
+  });
+}
+
+function calculateTotal(priceA, priceB){
+  let total = priceA + (priceB||0);
+  if(priceB){
+    const minp = Math.min(priceA, priceB);
+    total = total - (minp*0.5);
+  }
+  return total;
+}
+
+function updateCounter(){
+  const now = new Date();
+  const curMonth = now.getMonth();
+  const curYear = now.getFullYear();
+  const count = bookings.filter(b=>{
+    const d = new Date(b.date);
+    return d.getMonth()===curMonth && d.getFullYear()===curYear;
+  }).length;
+  document.getElementById('monthCounter').textContent = count;
+}
+
+function setupButtons(){
+  document.getElementById('bookBtn').addEventListener('click', ()=>{
+    if(!selectedDate){ alert('Escolha uma data (quinta ou sexta)'); return; }
+    if(!selectedSlot){ alert('Escolha um horário'); return; }
+    const name = document.getElementById('clientName').value.trim();
+    if(!name){ alert('Digite seu nome'); return; }
+    const s1 = document.getElementById('service1'); const s2 = document.getElementById('service2');
+    const price1 = Number(s1.options[s1.selectedIndex].dataset.price);
+    const price2 = s2.value ? Number(s2.options[s2.selectedIndex].dataset.price) : 0;
+    const total = calculateTotal(price1, price2);
+    // save booking
+    const booking = {id:'b_'+Date.now(), date:selectedDate, slot:selectedSlot, name, price1, price2, total};
+    bookings.push(booking);
+    saveBookings(bookings);
+    renderSlots();
+    renderBookings();
+    updateCounter();
+    // whatsapp link
+    const msg = encodeURIComponent(`Olá! Quero agendar um corte para ${formatBR(new Date(selectedDate))} às ${selectedSlot}. Nome: ${name}. Total: R$ ${total.toFixed(2)}`);
+    document.getElementById('whatsappLink').href = 'https://wa.me/5584996651321?text='+msg;
+    // open whatsapp in new tab
+    window.open('https://wa.me/5584996651321?text='+msg,'_blank');
+  });
+
+  document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+    const pass = document.getElementById('adminPass').value;
+    if(pass===ADMIN_PASSWORD){
+      adminMode = true;
+      document.getElementById('adminLoginBtn').style.display='none';
+      document.getElementById('adminLogoutBtn').style.display='inline-block';
+      document.getElementById('adminPanel').style.display='block';
+      document.getElementById('adminPass').value='';
+      document.getElementById('adminStatus').textContent = 'Logado como admin';
+      document.getElementById('adminToggle').textContent = 'Modo admin ativo';
+      document.getElementById('adminToggle').style.background='rgba(255,255,255,0.12)';
+      renderSlots();
+    } else { alert('Senha incorreta') }
+  });
+  document.getElementById('adminLogoutBtn').addEventListener('click', ()=>{
+    adminMode = false;
+    document.getElementById('adminLoginBtn').style.display='inline-block';
+    document.getElementById('adminLogoutBtn').style.display='none';
+    document.getElementById('adminPanel').style.display='none';
+    document.getElementById('adminToggle').textContent = 'Entrar como admin';
+    document.getElementById('adminToggle').style.background='rgba(0,0,0,0.12)';
+    document.getElementById('adminStatus').textContent = 'Saindo do modo admin';
+    renderSlots();
+  });
+
+  document.getElementById('adminToggle').addEventListener('click', ()=>{
+    document.getElementById('adminPass').focus();
+  });
+
+  // close slot admin button: closes currently selected slot for that date
+  document.getElementById('closeSlotBtn').addEventListener('click', ()=>{
+    if(!adminMode){ alert('Apenas admin pode fechar horários'); return; }
+    if(!selectedDate || !selectedSlot){ alert('Selecione uma data e um horário para fechar'); return; }
+    closed[selectedDate] = closed[selectedDate] || [];
+    if(!closed[selectedDate].includes(selectedSlot)){
+      closed[selectedDate].push(selectedSlot);
+      saveClosed(closed);
+      renderSlots();
+      alert('Horário fechado: ' + selectedSlot);
+    } else {
+      alert('Já estava fechado');
+    }
+  });
+
+  document.getElementById('clearMonthBtn').addEventListener('click', ()=>{
+    if(!adminMode){ alert('Apenas admin pode limpar o mês'); return; }
+    if(!confirm('Limpar todos os agendamentos e fechar do mês selecionado?')) return;
+    const monthVal = document.getElementById('monthPicker').value;
+    if(!monthVal) return;
+    const [y,m] = monthVal.split('-').map(Number);
+    // remove bookings matching month/year
+    bookings = bookings.filter(b=>{
+      const d = new Date(b.date);
+      return !(d.getFullYear()===y && (d.getMonth()+1)===m);
+    });
+    // remove closed slots for dates in that month
+    Object.keys(closed).forEach(dateIso=>{
+      const d = new Date(dateIso);
+      if(d.getFullYear()===y && (d.getMonth()+1)===m) delete closed[dateIso];
+    });
+    saveBookings(bookings);
+    saveClosed(closed);
+    renderBookings();
+    renderSlots();
+    updateCounter();
+    alert('Mês limpo!');
+  });
+
+  // logo upload
+  document.getElementById('logoUpload').addEventListener('change', (ev)=>{
+    const f = ev.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const data = reader.result;
+      document.getElementById('logoImg').src = data;
+      saveLogo(data);
+      alert('Logo atualizada!');
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // font select
+  document.getElementById('fontSelect').addEventListener('change', (e)=>{
+    const v = e.target.value;
+    saveFont(v);
+    alert('Fonte alterada para ' + v);
+  });
+
+  // when month changes, re-render dates and slots
+  document.getElementById('monthPicker').addEventListener('change', ()=>{
+    renderDates();
+    renderSlots();
+  });
+}
+
+window.addEventListener('load', ()=>{ init(); setupButtons(); });
+
+</script>
+</body>
+</html>
